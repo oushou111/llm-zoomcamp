@@ -3,9 +3,11 @@ name = "study-agentic-rag"
 version = "0.1.0"
 requires-python = ">=3.14,<3.15"
 dependencies = [
+    "gitsource>=0.0.5",
     "jupyter",
     "minsearch",
     "openai",
     "python-dotenv",
     "requests",
+    "toyaikit>=0.0.11",
 ]
