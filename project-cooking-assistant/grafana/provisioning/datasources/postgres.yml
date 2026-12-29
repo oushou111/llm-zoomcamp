@@ -1,0 +1,10 @@
+apiVersion: 1
+datasources:
+  - name: PostgreSQL
+    uid: cooking-pg
+    type: postgres
+    url: postgres:5432
+    user: postgres
+    secureJsonData: {password: postgres}
+    jsonData: {database: cooking, sslmode: disable}
+    isDefault: true

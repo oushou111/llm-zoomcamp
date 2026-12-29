@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home Cooking Assistant</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #222; }
+  textarea { width: 100%; height: 70px; font-size: 16px; padding: 8px; box-sizing: border-box; }
+  button { font-size: 15px; padding: 8px 16px; margin-top: 8px; cursor: pointer; }
+  #answer { white-space: pre-wrap; background: #f6f6f4; padding: 16px; border-radius: 8px; margin-top: 16px; }
+  .meta { color: #666; font-size: 13px; margin-top: 8px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>🍳 Home Cooking Assistant</h1>
+<p>Ask about 50 home-cooking recipes: ingredients, steps, tips, quick or vegan ideas.</p>
+<textarea id="q" placeholder="e.g. How do I keep scrambled eggs fluffy in tomato egg stir-fry?"></textarea>
+<button id="ask">Ask</button>
+<div id="result" class="hidden">
+  <div id="answer"></div>
+  <div class="meta" id="meta"></div>
+  <button data-fb="1">👍 Helpful</button>
+  <button data-fb="-1">👎 Not helpful</button>
+  <span id="thanks" class="meta"></span>
+</div>
+<script>
+let cid = null;
+document.getElementById('ask').onclick = async () => {
+  const q = document.getElementById('q').value.trim();
+  const ans = document.getElementById('answer'), meta = document.getElementById('meta');
+  document.getElementById('result').classList.remove('hidden');
+  document.getElementById('thanks').textContent = '';
+  meta.textContent = '';
+  if (!q) { ans.textContent = 'Please type a question first. / 请先输入问题。'; return; }
+  ans.textContent = 'Thinking... / 思考中...';
+  let r;
+  try {
+    const resp = await fetch('/question', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                           body: JSON.stringify({question: q})});
+    r = await resp.json();
+    if (!resp.ok) throw new Error(r.detail || resp.status);
+  } catch (e) { ans.textContent = 'Error / 出错了: ' + e.message; return; }
+  cid = r.conversation_id;
+  document.getElementById('answer').textContent = r.answer;
+  document.getElementById('meta').textContent =
+    `Sources: ${r.sources.map(s => s.dish).join(', ')} · ${r.response_time.toFixed(1)}s · query: "${r.rewritten_query}"`;
+};
+document.querySelectorAll('[data-fb]').forEach(b => b.onclick = async () => {
+  await fetch('/feedback', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                            body: JSON.stringify({conversation_id: cid, feedback: +b.dataset.fb})});
+  document.getElementById('thanks').textContent = 'Thanks for the feedback!';
+});
+</script>
+</body>
+</html>

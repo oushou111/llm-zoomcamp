@@ -1,0 +1,208 @@
+{
+  "uid": "cooking",
+  "title": "Home Cooking Assistant",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Response time (s)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "cooking-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cooking-pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT timestamp AS time, response_time FROM conversations WHERE $__timeFilter(timestamp) ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Answer relevance (LLM judge)",
+      "type": "piechart",
+      "datasource": {
+        "type": "postgres",
+        "uid": "cooking-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cooking-pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT relevance, COUNT(*) FROM conversations WHERE $__timeFilter(timestamp) GROUP BY 1"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "User feedback",
+      "type": "piechart",
+      "datasource": {
+        "type": "postgres",
+        "uid": "cooking-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cooking-pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT CASE WHEN feedback>0 THEN 'thumbs up' ELSE 'thumbs down' END AS fb, COUNT(*) FROM feedback WHERE $__timeFilter(timestamp) GROUP BY 1"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "LLM cost (USD) over time",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "cooking-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cooking-pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timestamp,'1h'), SUM(cost) AS cost FROM conversations WHERE $__timeFilter(timestamp) GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Tokens over time",
+      "type": "timeseries",
+      "datasource": {
+        "type": "postgres",
+        "uid": "cooking-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cooking-pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series",
+          "rawSql": "SELECT $__timeGroupAlias(timestamp,'1h'), SUM(prompt_tokens) AS prompt, SUM(completion_tokens) AS completion FROM conversations WHERE $__timeFilter(timestamp) GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Questions per hour",
+      "type": "barchart",
+      "datasource": {
+        "type": "postgres",
+        "uid": "cooking-pg"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cooking-pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT $__timeGroupAlias(timestamp,'1h'), COUNT(*) AS questions FROM conversations WHERE $__timeFilter(timestamp) GROUP BY 1 ORDER BY 1"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Recent conversations",
+      "type": "table",
+      "datasource": {
+        "type": "postgres",
+        "uid": "cooking-pg"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "postgres",
+            "uid": "cooking-pg"
+          },
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table",
+          "rawSql": "SELECT timestamp, question, relevance, sources FROM conversations ORDER BY timestamp DESC LIMIT 10"
+        }
+      ]
+    }
+  ]
+}
